@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบตารางงานพนักงาน</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 48px;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        .login-logo {
+            font-size: 64px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 24px;
+            font-size: 13px;
+        }
+
+        .info-box strong {
+            color: #1e40af;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            margin: 4px 0;
+            color: #1e40af;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #1f2937;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .mode-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .mode-card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .mode-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .mode-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .mode-desc {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 20px;
+            background: #f3f4f6;
+            color: #6b7280;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            padding: 24px;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .calendar-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .month-display {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .month-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .calendar-wrapper {
+            overflow-x: auto;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(120px, 1fr));
+            gap: 8px;
+            min-width: 900px;
+        }
+
+        .calendar-header {
+            background: #f3f4f6;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            color: #374151;
+            border-radius: 8px;
+        }
+
+        .calendar-day {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 100px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .calendar-day:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .calendar-day.other-month {
+            background: #f9fafb;
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .calendar-day.other-month:hover {
+            border-color: #e5e7eb;
+            box-shadow: none;
+        }
+
+        .calendar-day.weekend {
+            background: #fef3c7;
+        }
+
+        .calendar-day.today {
+            border-color: #667eea;
+            border-width: 3px;
+            background: #eff6ff;
+        }
+
+        .calendar-day.has-shift {
+            background: #d1fae5;
+        }
+
+        .day-number {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .employee-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            margin: 2px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .employee-list {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .employee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .employee-item.assigned {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .employee-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .select-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .select-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .branch-filter {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: #f3f4f6;
+            color: #6b7280;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-text {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .link-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .link-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .copy-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: repeat(7, minmax(80px, 1fr));
+                min-width: 600px;
+            }
+
+            .calendar-day {
+                min-height: 80px;
+                padding: 8px;
+            }
+
+            .day-number {
+                font-size: 14px;
+            }
+
+            .employee-badge {
+                font-size: 9px;
+                padding: 4px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-logo">📋</div>
+            <div class="login-title">ระบบตารางงานพนักงาน</div>
+            <div class="login-subtitle">กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ</div>
+            
+            <div class="error-message" id="errorMessage">ข้อมูลเข้าสู่ระบบไม่ถูกต้อง</div>
+            
+            <div class="form-group">
+                <label class="form-label">ชื่อผู้ใช้</label>
+                <input type="text" class="form-input" id="username" placeholder="กรอกชื่อผู้ใช้">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">รหัสผ่าน</label>
+                <input type="password" class="form-input" id="password" placeholder="กรอกรหัสผ่าน">
+            </div>
+            
+            <button class="login-btn" onclick="login()">เข้าสู่ระบบ</button>
+
+            <div class="info-box">
+                <strong>ข้อมูลสำหรับทดสอบ:</strong>
+                <p>👤 ผู้ดูแลระบบ: admin / admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainApp" style="display: none;">
+        <div class="card">
+            <div class="header">
+                <h1>🏢 ระบบตารางงานพนักงาน</h1>
+                <button class="btn btn-danger" onclick="logout()">ออกจากระบบ</button>
+            </div>
+
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('branchCalendar')">📅 ปฏิทินสาขา</button>
+                <button class="tab-btn" onclick="switchTab('employeeCalendar')">👤 ปฏิทินพนักงาน</button>
+                <button class="tab-btn" onclick="switchTab('leaveManagement')">🏖️ จัดการวันหยุด</button>
+                <button class="tab-btn" onclick="switchTab('management')">⚙️ จัดการข้อมูล</button>
+                <button class="tab-btn" onclick="switchTab('activityLog')">📋 ประวัติการแก้ไข</button>
+                <button class="tab-btn" onclick="switchTab('shareLinks')">🔗 ลิงค์สำหรับพนักงาน</button>
+            </div>
+
+            <!-- Tab: ปฏิทินสาขา -->
+            <div id="tabBranchCalendar" class="tab-content active">
+                <div id="branchStats" class="stats-grid"></div>
+
+                <div class="branch-filter">
+                    <button class="filter-btn active" onclick="filterBranch('ทั้งหมด')">ทั้งหมด</button>
+                </div>
+
+                <div class="calendar-controls">
+                    <div class="month-buttons">
+                        <button class="btn btn-secondary" onclick="changeBranchMonth(-1)">◀ เดือนก่อน</button>
+                    </div>
+                    <div class="month-display" id="branchMonthDisplay"></div>
+                    <div class="month-buttons">
+                        <button class="btn btn-secondary" onclick="changeBranchMonth(1)">เดือนถัดไป ▶</button>
+                    </div>
+                </div>
+
+                <div id="branchCalendarDays"></div>
+            </div>
+
+            <!-- Tab: ปฏิทินพนักงาน -->
+            <div id="tabEmployeeCalendar" class="tab-content">
+                <div class="form-group">
+                    <label class="form-label">เลือกพนักงาน</label>
+                    <select class="select-input" id="employeeSelect" onchange="selectEmployee()">
+                        <option value="">-- เลือกพนักงาน --</option>
+                    </select>
+                </div>
+
+                <div id="employeeCalendarContent" style="display: none;">
+                    <div id="employeeStats" class="stats-grid"></div>
+
+                    <div class="calendar-controls">
+                        <div class="month-buttons">
+                            <button class="btn btn-secondary" onclick="changeEmployeeMonth(-1)">◀ เดือนก่อน</button>
+                        </div>
+                        <div class="month-display" id="employeeMonthDisplay"></div>
+                        <div class="month-buttons">
+                            <button class="btn btn-secondary" onclick="changeEmployeeMonth(1)">เดือนถัดไป ▶</button>
+                        </div>
+                    </div>
+
+                    <div id="employeeCalendarDays"></div>
+                </div>
+            </div>
+
+            <!-- Tab: จัดการวันหยุด -->
+            <div id="tabLeaveManagement" class="tab-content">
+                <h3 style="margin-bottom: 16px;">🏖️ จัดการวันหยุดพนักงาน</h3>
+                
+                <div class="card">
+                    <h4 style="margin-bottom: 16px;">➕ เพิ่มวันหยุด</h4>
+                    
+                    <div class="form-group">
+                        <label class="form-label">เลือกพนักงาน</label>
+                        <select class="select-input" id="leaveEmployeeSelect">
+                            <option value="">-- เลือกพนักงาน --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">ประเภทวันหยุด</label>
+                        <select class="select-input" id="leaveTypeSelect">
+                            <option value="">-- เลือกประเภท --</option>
+                            <option value="weekly">วันหยุดประจำสัปดาห์</option>
+                            <option value="vacation">วันหยุดพักร้อน</option>
+                            <option value="holiday13">วันหยุด 13 วัน</option>
+                            <option value="sick">ลาป่วย</option>
+                            <option value="personal">ลากิจ</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">วันที่เริ่มต้น</label>
+                        <input type="date" class="form-input" id="leaveStartDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">วันที่สิ้นสุด</label>
+                        <input type="date" class="form-input" id="leaveEndDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">หมายเหตุ (ไม่บังคับ)</label>
+                        <textarea class="form-input" id="leaveNote" rows="2" placeholder="เหตุผลหรือรายละเอียดเพิ่มเติม"></textarea>
+                    </div>
+                    
+                    <button class="btn btn-success" style="width: 100%;" onclick="addLeaveRequest()">+ บันทึกวันหยุด</button>
+                </div>
+                
+                <div class="card" style="margin-top: 20px;">
+                    <h4 style="margin-bottom: 16px;">📋 รายการวันหยุด</h4>
+                    <div style="margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-secondary btn-small" onclick="filterLeaves('all')">ทั้งหมด</button>
+                        <button class="btn btn-secondary btn-small" onclick="filterLeaves('weekly')">วันหยุดประจำสัปดาห์</button>
+                        <button class="btn btn-secondary btn-small" onclick="filterLeaves('vacation')">วันหยุดพักร้อน</button>
+                        <button class="btn btn-secondary btn-small" onclick="filterLeaves('holiday13')">วันหยุด 13 วัน</button>
+                        <button class="btn btn-secondary btn-small" onclick="filterLeaves('sick')">ลาป่วย</button>
+                        <button class="btn btn-secondary btn-small" onclick="filterLeaves('personal')">ลากิจ</button>
+                    </div>
+                    <div id="leaveRequestsList"></div>
+                </div>
+            </div>
+
+            <!-- Tab: จัดการข้อมูล -->
+            <div id="tabManagement" class="tab-content">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div class="card" style="margin: 0;">
+                        <h3 style="margin-bottom: 16px;">👥 จัดการพนักงาน</h3>
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="newEmployeeName" placeholder="ชื่อพนักงานใหม่">
+                        </div>
+                        <button class="btn btn-success" style="width: 100%;" onclick="addEmployee()">+ เพิ่มพนักงาน</button>
+                        <div id="employeeList" style="margin-top: 16px;"></div>
+                    </div>
+
+                    <div class="card" style="margin: 0;">
+                        <h3 style="margin-bottom: 16px;">🏢 จัดการสาขา</h3>
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="newBranchName" placeholder="ชื่อสาขาใหม่">
+                        </div>
+                        <button class="btn btn-success" style="width: 100%;" onclick="addBranch()">+ เพิ่มสาขา</button>
+                        <div id="branchList" style="margin-top: 16px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: ประวัติการแก้ไข -->
+            <div id="tabActivityLog" class="tab-content">
+                <h3 style="margin-bottom: 16px;">📋 ประวัติการแก้ไขข้อมูล</h3>
+                <div style="margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary btn-small" onclick="filterLogs('all')">ทั้งหมด</button>
+                    <button class="btn btn-secondary btn-small" onclick="filterLogs('employee')">พนักงาน</button>
+                    <button class="btn btn-secondary btn-small" onclick="filterLogs('branch')">สาขา</button>
+                    <button class="btn btn-secondary btn-small" onclick="filterLogs('schedule')">กะงาน</button>
+                    <button class="btn btn-danger btn-small" onclick="clearAllLogs()" style="margin-left: auto;">🗑️ ล้างประวัติทั้งหมด</button>
+                </div>
+                <div id="activityLogList" style="max-height: 600px; overflow-y: auto;"></div>
+            </div>
+
+            <!-- Tab: ลิงค์สำหรับพนักงาน -->
+            <div id="tabShareLinks" class="tab-content">
+                <h3 style="margin-bottom: 16px;">🔗 ลิงค์สำหรับพนักงานแต่ละคน</h3>
+                <p style="color: #6b7280; margin-bottom: 20px;">แชร์ลิงค์เหล่านี้ให้พนักงานเพื่อให้เข้าดูตารางงานของตัวเองได้</p>
+                <div id="shareLinksList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: จัดการกะงานสาขา -->
+    <div class="modal" id="branchModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>จัดการกะงาน</span>
+                <button class="close-btn" onclick="closeBranchModal()">✕</button>
+            </div>
+            <div style="background: #f3f4f6; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                <strong id="modalDate"></strong>
+            </div>
+            
+            <!-- Tab สำหรับสลับระหว่างกะงานและวันหยุด -->
+            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                <button class="btn btn-primary" id="btnWorkShift" onclick="switchModalTab('work')" style="flex: 1;">
+                    📅 เพิ่มกะงาน
+                </button>
+                <button class="btn btn-secondary" id="btnLeaveShift" onclick="switchModalTab('leave')" style="flex: 1;">
+                    🏖️ เพิ่มวันหยุด
+                </button>
+            </div>
+
+            <!-- ส่วนเพิ่มกะงาน -->
+            <div id="workShiftSection">
+                <div class="form-group">
+                    <label class="form-label">เลือกสาขา</label>
+                    <select class="select-input" id="modalBranchSelect">
+                        <option value="">-- เลือกสาขา --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">เลือกพนักงาน</label>
+                    <select class="select-input" id="modalEmployeeSelect">
+                        <option value="">-- เลือกพนักงาน --</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" style="width: 100%; margin-bottom: 8px;" onclick="assignBranchEmployee()">บันทึกกะงาน</button>
+            </div>
+
+            <!-- ส่วนเพิ่มวันหยุด -->
+            <div id="leaveShiftSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">เลือกพนักงาน</label>
+                    <select class="select-input" id="modalLeaveEmployeeSelect">
+                        <option value="">-- เลือกพนักงาน --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">ประเภทวันหยุด</label>
+                    <select class="select-input" id="modalLeaveTypeSelect">
+                        <option value="">-- เลือกประเภท --</option>
+                        <option value="weekly">วันหยุดประจำสัปดาห์</option>
+                        <option value="vacation">วันหยุดพักร้อน</option>
+                        <option value="holiday13">วันหยุด 13 วัน</option>
+                        <option value="sick">ลาป่วย</option>
+                        <option value="personal">ลากิจ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">หมายเหตุ (ไม่บังคับ)</label>
+                    <textarea class="form-input" id="modalLeaveNote" rows="2" placeholder="เหตุผลหรือรายละเอียดเพิ่มเติม"></textarea>
+                </div>
+                <button class="btn btn-success" style="width: 100%; margin-bottom: 8px;" onclick="assignLeaveFromModal()">บันทึกวันหยุด</button>
+            </div>
+
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
+                <h4 style="margin-bottom: 12px;">พนักงานที่ทำงานวันนี้:</h4>
+                <div class="employee-list" id="modalEmployeeList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: เลือกสาขาสำหรับพนักงาน -->
+    <div class="modal" id="employeeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>เลือกสาขา</span>
+                <button class="close-btn" onclick="closeEmployeeModal()">✕</button>
+            </div>
+            <div style="background: #f3f4f6; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                <strong id="empModalDate"></strong> | <span id="empModalEmployee"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-label">เลือกสาขา</label>
+                <select class="select-input" id="empBranchSelect">
+                    <option value="">-- เลือกสาขา --</option>
+                </select>
+            </div>
+            <button class="btn btn-success" style="width: 100%; margin-bottom: 8px;" onclick="assignEmployeeBranch()">บันทึก</button>
+            <button class="btn btn-danger" style="width: 100%;" onclick="removeEmployeeShift()">ลบกะงาน</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZk6IBaWCFI5Ymc5GMje1UqCKDPx9BYRc",
+            authDomain: "cruzy-5a0a3.firebaseapp.com",
+            databaseURL: "https://cruzy-5a0a3-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "cruzy-5a0a3",
+            storageBucket: "cruzy-5a0a3.firebasestorage.app",
+            messagingSenderId: "673206159675",
+            appId: "1:673206159675:web:8fad67d731cbf4cfe40ffe",
+            measurementId: "G-MN4RCHS9L"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let employees = [];
+        let branches = [];
+        let schedules = [];
+        let activityLogs = [];
+        let leaveRequests = []; // วันหยุดของพนักงาน
+
+        let branchMonth = new Date().getMonth();
+        let branchYear = new Date().getFullYear();
+        let selectedBranch = 'ทั้งหมด';
+
+        let employeeMonth = new Date().getMonth();
+        let employeeYear = new Date().getFullYear();
+        let selectedEmployeeId = null;
+
+        let currentModalDate = '';
+        let currentModalBranch = '';
+        let currentEmpModalDate = '';
+        
+        let isViewOnlyMode = false; // เพิ่มตัวแปรเช็คโหมดดูอย่างเดียว
+        let dataLoaded = false; // เช็คว่าโหลดข้อมูลเสร็จแล้วหรือยัง
+
+        // ฟังก์ชันสร้างสีสำหรับแต่ละสาขา
+        const branchColors = {};
+        const colorPalette = [
+            '#667eea', // ม่วง
+            '#10b981', // เขียว
+            '#f59e0b', // ส้ม
+            '#ef4444', // แดง
+            '#3b82f6', // น้ำเงิน
+            '#ec4899', // ชมพู
+            '#8b5cf6', // ม่วงอ่อน
+            '#14b8a6', // เขียวมรกต
+            '#f97316', // ส้มแดง
+            '#06b6d4', // ฟ้า
+        ];
+
+        function getBranchColor(branchName) {
+            if (!branchColors[branchName]) {
+                const colorIndex = Object.keys(branchColors).length % colorPalette.length;
+                branchColors[branchName] = colorPalette[colorIndex];
+            }
+            return branchColors[branchName];
+        }
+
+        function getBranchGradient(branchName) {
+            const color = getBranchColor(branchName);
+            // สร้าง gradient จากสีหลัก
+            return `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`;
+        }
+
+        // ฟังก์ชันโหลดข้อมูลจาก Firebase
+        function loadDataFromFirebase() {
+            return new Promise((resolve) => {
+                let loadedCount = 0;
+                const totalToLoad = 5; // เพิ่มเป็น 5 เพราะมี leaveRequests
+
+                database.ref('employees').on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        employees = Object.keys(data).map(key => ({
+                            id: parseInt(key),
+                            ...data[key]
+                        }));
+                    } else {
+                        // ถ้าไม่มีข้อมูล ใช้ข้อมูลเริ่มต้น
+                        employees = [
+                            {id: 1, name: 'สมชาย ใจดี'},
+                            {id: 2, name: 'สมหญิง รักงาน'},
+                            {id: 3, name: 'วิชัย เก่งงาน'}
+                        ];
+                        saveData();
+                    }
+                    loadedCount++;
+                    if (loadedCount === totalToLoad && !dataLoaded) {
+                        dataLoaded = true;
+                        resolve();
+                    }
+                });
+
+                database.ref('branches').on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        branches = data;
+                    } else {
+                        branches = ['สาขาสยาม', 'สาขาเซ็นทรัล', 'สาขาเมกา'];
+                        saveData();
+                    }
+                    loadedCount++;
+                    if (loadedCount === totalToLoad && !dataLoaded) {
+                        dataLoaded = true;
+                        resolve();
+                    }
+                });
+
+                database.ref('schedules').on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        schedules = Object.keys(data).map(key => data[key]);
+                    } else {
+                        schedules = [];
+                    }
+                    loadedCount++;
+                    if (loadedCount === totalToLoad && !dataLoaded) {
+                        dataLoaded = true;
+                        resolve();
+                    }
+                    
+                    // อัปเดต UI ทุกครั้งที่มีการเปลี่ยนแปลงข้อมูล
+                    if (dataLoaded) {
+                        updateAllUI();
+                    }
+                });
+
+                database.ref('activityLogs').on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        activityLogs = Object.keys(data).map(key => ({
+                            id: key,
+                            ...data[key]
+                        })).sort((a, b) => b.timestamp - a.timestamp); // เรียงจากใหม่ไปเก่า
+                    } else {
+                        activityLogs = [];
+                    }
+                    loadedCount++;
+                    if (loadedCount === totalToLoad && !dataLoaded) {
+                        dataLoaded = true;
+                        resolve();
+                    }
+                    
+                    // อัปเดต Activity Log UI
+                    if (dataLoaded) {
+                        renderActivityLogs();
+                    }
+                });
+
+                database.ref('leaveRequests').on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        leaveRequests = Object.keys(data).map(key => ({
+                            id: key,
+                            ...data[key]
+                        })).sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+                    } else {
+                        leaveRequests = [];
+                    }
+                    loadedCount++;
+                    if (loadedCount === totalToLoad && !dataLoaded) {
+                        dataLoaded = true;
+                        resolve();
+                    }
+                    
+                    // อัปเดต Leave UI
+                    if (dataLoaded) {
+                        renderLeaveRequests();
+                    }
+                });
+            });
+        }
+
+        // ฟังก์ชันอัปเดต UI ทั้งหมด
+        function updateAllUI() {
+            if (document.getElementById('mainApp').style.display === 'block') {
+                renderBranchStats();
+                renderBranchCalendar();
+                renderManagement();
+                renderShareLinks();
+                renderBranchFilters();
+                renderEmployeeSelect();
+                if (selectedEmployeeId) {
+                    renderEmployeeCalendar();
+                    renderEmployeeStats();
+                }
+            }
+        }
+
+        // ฟังก์ชันบันทึกข้อมูลลง Firebase
+        function saveData() {
+            // บันทึกพนักงาน
+            const employeesObj = {};
+            employees.forEach(emp => {
+                employeesObj[emp.id] = {name: emp.name};
+            });
+            database.ref('employees').set(employeesObj);
+
+            // บันทึกสาขา
+            database.ref('branches').set(branches);
+
+            // บันทึกกะงาน
+            const schedulesObj = {};
+            schedules.forEach((schedule, index) => {
+                schedulesObj[index] = schedule;
+            });
+            database.ref('schedules').set(schedulesObj);
+        }
+
+        // ฟังก์ชันบันทึก Activity Log
+        function addActivityLog(action, type, details) {
+            const log = {
+                action: action,        // 'create', 'update', 'delete'
+                type: type,            // 'employee', 'branch', 'schedule'
+                details: details,      // รายละเอียดเพิ่มเติม
+                timestamp: Date.now(),
+                date: new Date().toLocaleString('th-TH')
+            };
+            
+            // บันทึกลง Firebase
+            database.ref('activityLogs').push(log);
+        }
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === 'admin' && password === 'admin123') {
+                // บันทึกสถานะ login
+                localStorage.setItem('isLoggedIn', 'true');
+                
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                initApp();
+            } else {
+                document.getElementById('errorMessage').classList.add('show');
+                setTimeout(() => {
+                    document.getElementById('errorMessage').classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        function logout() {
+            // ลบสถานะ login
+            localStorage.removeItem('isLoggedIn');
+            
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        async function initApp() {
+            try {
+                // โหลดข้อมูลจาก Firebase ถ้ายังไม่ได้โหลด
+                if (!dataLoaded) {
+                    await loadDataFromFirebase();
+                }
+                
+                // เรนเดอร์ UI
+                renderBranchStats();
+                renderBranchCalendar();
+                renderManagement();
+                renderShareLinks();
+                renderBranchFilters();
+                renderEmployeeSelect();
+                renderLeaveEmployeeSelect();
+            } catch (error) {
+                console.error('Error initializing app:', error);
+                alert('เกิดข้อผิดพลาดในการโหลดข้อมูล กรุณารีเฟรชหน้าใหม่');
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById('tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
+
+            if (tabName === 'branchCalendar') {
+                renderBranchStats();
+                renderBranchCalendar();
+            } else if (tabName === 'employeeCalendar') {
+                renderEmployeeSelect();
+            } else if (tabName === 'leaveManagement') {
+                renderLeaveEmployeeSelect();
+                renderLeaveRequests();
+            } else if (tabName === 'management') {
+                renderManagement();
+            } else if (tabName === 'activityLog') {
+                renderActivityLogs();
+            } else if (tabName === 'shareLinks') {
+                renderShareLinks();
+            }
+        }
+
+        function renderBranchFilters() {
+            const container = document.querySelector('.branch-filter');
+            const allBtn = container.querySelector('.filter-btn');
+            
+            branches.forEach(branch => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.textContent = branch;
+                btn.onclick = () => filterBranch(branch);
+                container.appendChild(btn);
+            });
+        }
+
+        function filterBranch(branch) {
+            selectedBranch = branch;
+            document.querySelectorAll('.branch-filter .filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === branch) {
+                    btn.classList.add('active');
+                }
+            });
+            renderBranchCalendar();
+        }
+
+        function renderBranchStats() {
+            const totalShifts = schedules.length;
+            const totalEmployees = employees.length;
+            const totalBranches = branches.length;
+            const thisMonthShifts = schedules.filter(s => {
+                const d = new Date(s.date);
+                return d.getMonth() === new Date().getMonth() && d.getFullYear() === new Date().getFullYear();
+            }).length;
+
+            document.getElementById('branchStats').innerHTML = `
+                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="stat-number">${totalEmployees}</div>
+                    <div class="stat-label">👥 พนักงานทั้งหมด</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <div class="stat-number">${totalBranches}</div>
+                    <div class="stat-label">🏢 สาขาทั้งหมด</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                    <div class="stat-number">${totalShifts}</div>
+                    <div class="stat-label">📋 กะงานทั้งหมด</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+                    <div class="stat-number">${thisMonthShifts}</div>
+                    <div class="stat-label">📅 กะงานเดือนนี้</div>
+                </div>
+            `;
+        }
+
+        function renderBranchCalendar() {
+            const monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                              'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+            
+            document.getElementById('branchMonthDisplay').textContent = 
+                `${monthNames[branchMonth]} ${branchYear + 543}`;
+
+            const firstDay = new Date(branchYear, branchMonth, 1).getDay();
+            const daysInMonth = new Date(branchYear, branchMonth + 1, 0).getDate();
+            const prevMonthDays = new Date(branchYear, branchMonth, 0).getDate();
+            const today = new Date();
+
+            let html = '<div class="calendar-wrapper"><div class="calendar-grid">';
+            
+            const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+            dayNames.forEach(day => {
+                html += `<div class="calendar-header">${day}</div>`;
+            });
+
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const day = prevMonthDays - i;
+                html += `<div class="calendar-day other-month"><div class="day-number">${day}</div></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(branchYear, branchMonth, day);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayOfWeek = date.getDay();
+                const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                const isToday = date.toDateString() === today.toDateString();
+                
+                let daySchedules = schedules.filter(s => s.date === dateStr);
+                
+                if (selectedBranch !== 'ทั้งหมด') {
+                    daySchedules = daySchedules.filter(s => s.branch === selectedBranch);
+                }
+
+                // หาวันหยุดในวันนี้
+                const dayLeaves = leaveRequests.filter(leave => {
+                    const start = new Date(leave.startDate);
+                    const end = new Date(leave.endDate);
+                    const current = new Date(dateStr);
+                    return current >= start && current <= end;
+                });
+                
+                let classes = 'calendar-day';
+                if (isWeekend) classes += ' weekend';
+                if (isToday) classes += ' today';
+                if (daySchedules.length > 0) classes += ' has-shift';
+
+                const employeeBadges = daySchedules.map(s => {
+                    const emp = employees.find(e => e.id === s.employeeId);
+                    const branchColor = getBranchGradient(s.branch);
+                    return emp ? `<div class="employee-badge" style="background: ${branchColor};">${emp.name} - ${s.branch}</div>` : '';
+                }).join('');
+
+                // แสดงวันหยุด
+                const leaveBadges = dayLeaves.map(leave => {
+                    const leaveColor = leaveTypeColors[leave.leaveType];
+                    const leaveIcon = getLeaveIcon(leave.leaveType);
+                    return `<div class="employee-badge" style="background: ${leaveColor}; opacity: 0.9;">${leaveIcon} ${leave.employeeName} - ${leaveTypeNames[leave.leaveType]}</div>`;
+                }).join('');
+
+                html += `
+                    <div class="${classes}" onclick="openBranchModal('${dateStr}')" style="cursor: pointer;">
+                        <div class="day-number">${day}</div>
+                        ${employeeBadges}
+                        ${leaveBadges}
+                    </div>
+                `;
+            }
+
+            const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+            const remainingCells = totalCells - (firstDay + daysInMonth);
+            for (let i = 1; i <= remainingCells; i++) {
+                html += `<div class="calendar-day other-month"><div class="day-number">${i}</div></div>`;
+            }
+
+            html += '</div></div>';
+            document.getElementById('branchCalendarDays').innerHTML = html;
+        }
+
+        function openBranchModal(date) {
+            currentModalDate = date;
+            
+            const dateObj = new Date(date);
+            const thaiDate = dateObj.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+            
+            document.getElementById('modalDate').textContent = thaiDate;
+            
+            // เติมข้อมูลสาขาใน dropdown
+            const branchSelect = document.getElementById('modalBranchSelect');
+            branchSelect.innerHTML = '<option value="">-- เลือกสาขา --</option>';
+            branches.forEach(branch => {
+                branchSelect.innerHTML += `<option value="${branch}">${branch}</option>`;
+            });
+            
+            // เติมข้อมูลพนักงานใน dropdown (กะงาน)
+            const employeeSelect = document.getElementById('modalEmployeeSelect');
+            employeeSelect.innerHTML = '<option value="">-- เลือกพนักงาน --</option>';
+            employees.forEach(emp => {
+                employeeSelect.innerHTML += `<option value="${emp.id}">${emp.name}</option>`;
+            });
+
+            // เติมข้อมูลพนักงานใน dropdown (วันหยุด)
+            const leaveEmployeeSelect = document.getElementById('modalLeaveEmployeeSelect');
+            leaveEmployeeSelect.innerHTML = '<option value="">-- เลือกพนักงาน --</option>';
+            employees.forEach(emp => {
+                leaveEmployeeSelect.innerHTML += `<option value="${emp.id}">${emp.name}</option>`;
+            });
+            
+            // รีเซ็ตเป็นแท็บกะงาน
+            switchModalTab('work');
+            
+            updateBranchEmployeeList();
+            document.getElementById('branchModal').classList.add('show');
+        }
+
+        function switchModalTab(tab) {
+            const workSection = document.getElementById('workShiftSection');
+            const leaveSection = document.getElementById('leaveShiftSection');
+            const btnWork = document.getElementById('btnWorkShift');
+            const btnLeave = document.getElementById('btnLeaveShift');
+
+            if (tab === 'work') {
+                workSection.style.display = 'block';
+                leaveSection.style.display = 'none';
+                btnWork.classList.remove('btn-secondary');
+                btnWork.classList.add('btn-primary');
+                btnLeave.classList.remove('btn-primary');
+                btnLeave.classList.add('btn-secondary');
+            } else {
+                workSection.style.display = 'none';
+                leaveSection.style.display = 'block';
+                btnWork.classList.remove('btn-primary');
+                btnWork.classList.add('btn-secondary');
+                btnLeave.classList.remove('btn-secondary');
+                btnLeave.classList.add('btn-primary');
+            }
+        }
+
+        function assignLeaveFromModal() {
+            const employeeId = parseInt(document.getElementById('modalLeaveEmployeeSelect').value);
+            const leaveType = document.getElementById('modalLeaveTypeSelect').value;
+            const note = document.getElementById('modalLeaveNote').value.trim();
+
+            if (!employeeId) {
+                alert('กรุณาเลือกพนักงาน');
+                return;
+            }
+
+            if (!leaveType) {
+                alert('กรุณาเลือกประเภทวันหยุด');
+                return;
+            }
+
+            const emp = employees.find(e => e.id === employeeId);
+            const leaveRequest = {
+                employeeId: employeeId,
+                employeeName: emp.name,
+                leaveType: leaveType,
+                startDate: currentModalDate,
+                endDate: currentModalDate,
+                note: note,
+                createdAt: Date.now()
+            };
+
+            // บันทึกลง Firebase
+            database.ref('leaveRequests').push(leaveRequest);
+
+            // บันทึก log
+            addActivityLog('create', 'leave', `เพิ่มวันหยุด: ${emp.name} - ${leaveTypeNames[leaveType]} วันที่ ${new Date(currentModalDate).toLocaleDateString('th-TH')}`);
+
+            // ล้างฟอร์ม
+            document.getElementById('modalLeaveEmployeeSelect').value = '';
+            document.getElementById('modalLeaveTypeSelect').value = '';
+            document.getElementById('modalLeaveNote').value = '';
+
+            alert('บันทึกวันหยุดสำเร็จ!');
+            updateBranchEmployeeList();
+        }
+
+        function updateBranchEmployeeList() {
+            const list = document.getElementById('modalEmployeeList');
+            const daySchedules = schedules.filter(s => s.date === currentModalDate);
+            
+            if (daySchedules.length === 0) {
+                list.innerHTML = '<div style="color: #9ca3af; text-align: center; padding: 20px;">ยังไม่มีพนักงานทำงานในวันนี้</div>';
+                return;
+            }
+            
+            list.innerHTML = daySchedules.map(s => {
+                const emp = employees.find(e => e.id === s.employeeId);
+                const branchColor = getBranchColor(s.branch);
+                return `
+                    <div class="employee-item assigned" style="border-left: 4px solid ${branchColor};">
+                        <span class="employee-name">
+                            ${emp ? emp.name : 'N/A'} - 
+                            <span style="color: ${branchColor}; font-weight: 600;">${s.branch}</span>
+                        </span>
+                        <button class="btn btn-danger btn-small" onclick="removeScheduleFromDay(${s.employeeId}, '${s.branch}')">
+                            ✕ ลบ
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function assignBranchEmployee() {
+            const branchSelect = document.getElementById('modalBranchSelect');
+            const employeeSelect = document.getElementById('modalEmployeeSelect');
+            
+            const branch = branchSelect.value;
+            const employeeId = parseInt(employeeSelect.value);
+            
+            if (!branch) {
+                alert('กรุณาเลือกสาขา');
+                return;
+            }
+            
+            if (!employeeId) {
+                alert('กรุณาเลือกพนักงาน');
+                return;
+            }
+            
+            // ตรวจสอบว่าพนักงานคนนี้มีกะงานในวันนี้แล้วหรือไม่
+            const existingSchedule = schedules.find(s => 
+                s.date === currentModalDate && s.employeeId === employeeId
+            );
+            
+            if (existingSchedule) {
+                alert(`${employees.find(e => e.id === employeeId).name} มีกะงานที่ ${existingSchedule.branch} อยู่แล้วในวันนี้`);
+                return;
+            }
+            
+            const emp = employees.find(e => e.id === employeeId);
+            
+            schedules.push({
+                date: currentModalDate,
+                branch: branch,
+                employeeId: employeeId
+            });
+            
+            // บันทึก log
+            addActivityLog('create', 'schedule', `เพิ่มกะงาน: ${emp.name} ที่ ${branch} วันที่ ${new Date(currentModalDate).toLocaleDateString('th-TH')}`);
+            
+            saveData();
+            branchSelect.value = '';
+            employeeSelect.value = '';
+            updateBranchEmployeeList();
+            renderBranchCalendar();
+            renderBranchStats();
+        }
+
+        function removeScheduleFromDay(employeeId, branch) {
+            const emp = employees.find(e => e.id === employeeId);
+            const index = schedules.findIndex(s => 
+                s.date === currentModalDate && 
+                s.employeeId === employeeId && 
+                s.branch === branch
+            );
+            
+            if (index !== -1) {
+                // บันทึก log
+                addActivityLog('delete', 'schedule', `ลบกะงาน: ${emp.name} ที่ ${branch} วันที่ ${new Date(currentModalDate).toLocaleDateString('th-TH')}`);
+                
+                schedules.splice(index, 1);
+                saveData();
+                updateBranchEmployeeList();
+                renderBranchCalendar();
+                renderBranchStats();
+            }
+        }
+
+        function closeBranchModal() {
+            document.getElementById('branchModal').classList.remove('show');
+        }
+
+        function renderEmployeeSelect() {
+            const select = document.getElementById('employeeSelect');
+            select.innerHTML = '<option value="">-- เลือกพนักงาน --</option>';
+            employees.forEach(emp => {
+                select.innerHTML += `<option value="${emp.id}">${emp.name}</option>`;
+            });
+        }
+
+        function selectEmployee() {
+            const empId = parseInt(document.getElementById('employeeSelect').value);
+            if (empId) {
+                selectedEmployeeId = empId;
+                document.getElementById('employeeCalendarContent').style.display = 'block';
+                renderEmployeeStats();
+                renderEmployeeCalendar();
+            } else {
+                selectedEmployeeId = null;
+                document.getElementById('employeeCalendarContent').style.display = 'none';
+            }
+        }
+
+        function renderEmployeeStats() {
+            const empSchedules = schedules.filter(s => s.employeeId === selectedEmployeeId);
+            
+            const thisMonth = empSchedules.filter(s => {
+                const d = new Date(s.date);
+                return d.getMonth() === employeeMonth && d.getFullYear() === employeeYear;
+            });
+
+            const uniqueBranches = [...new Set(empSchedules.map(s => s.branch))];
+
+            document.getElementById('employeeStats').innerHTML = `
+                <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <div class="stat-number">${thisMonth.length}</div>
+                    <div class="stat-label">📅 วันทำงานเดือนนี้</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+                    <div class="stat-number">${uniqueBranches.length}</div>
+                    <div class="stat-label">🏢 จำนวนสาขา</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                    <div class="stat-number">${empSchedules.length}</div>
+                    <div class="stat-label">📋 กะงานทั้งหมด</div>
+                </div>
+            `;
+        }
+
+        function renderEmployeeCalendar() {
+            const monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                              'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+            
+            document.getElementById('employeeMonthDisplay').textContent = 
+                `${monthNames[employeeMonth]} ${employeeYear + 543}`;
+
+            const firstDay = new Date(employeeYear, employeeMonth, 1).getDay();
+            const daysInMonth = new Date(employeeYear, employeeMonth + 1, 0).getDate();
+            const prevMonthDays = new Date(employeeYear, employeeMonth, 0).getDate();
+            const today = new Date();
+
+            let html = '<div class="calendar-wrapper"><div class="calendar-grid">';
+            
+            const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+            dayNames.forEach(day => {
+                html += `<div class="calendar-header">${day}</div>`;
+            });
+
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const day = prevMonthDays - i;
+                html += `<div class="calendar-day other-month"><div class="day-number">${day}</div></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(employeeYear, employeeMonth, day);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayOfWeek = date.getDay();
+                const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                const isToday = date.toDateString() === today.toDateString();
+                
+                const shift = schedules.find(s => s.date === dateStr && s.employeeId === selectedEmployeeId);
+
+                // หาวันหยุดของพนักงานคนนี้
+                const leave = leaveRequests.find(l => {
+                    if (l.employeeId !== selectedEmployeeId) return false;
+                    const start = new Date(l.startDate);
+                    const end = new Date(l.endDate);
+                    const current = new Date(dateStr);
+                    return current >= start && current <= end;
+                });
+                
+                let classes = 'calendar-day';
+                if (isWeekend) classes += ' weekend';
+                if (isToday) classes += ' today';
+                if (shift || leave) classes += ' has-shift';
+
+                // ถ้าเป็นโหมดดูอย่างเดียว ไม่ให้คลิกได้
+                const clickHandler = isViewOnlyMode ? '' : `onclick="openEmployeeModal('${dateStr}')"`;
+                const cursorStyle = isViewOnlyMode ? '' : 'cursor: pointer;';
+
+                html += `
+                    <div class="${classes}" ${clickHandler} style="${cursorStyle}">
+                        <div class="day-number">${day}</div>
+                        ${shift ? `
+                            <div style="background: ${getBranchGradient(shift.branch)}; color: white; padding: 6px 8px; border-radius: 6px; font-size: 12px; margin-top: 8px;">
+                                <div style="font-weight: 600;">📍 ${shift.branch}</div>
+                            </div>
+                        ` : leave ? `
+                            <div style="background: ${leaveTypeColors[leave.leaveType]}; color: white; padding: 6px 8px; border-radius: 6px; font-size: 12px; margin-top: 8px;">
+                                <div style="font-weight: 600;">${getLeaveIcon(leave.leaveType)} ${leaveTypeNames[leave.leaveType]}</div>
+                            </div>
+                        ` : `
+                            <div style="margin-top: 8px; color: #9ca3af; font-size: 11px; text-align: center;">
+                                ${isViewOnlyMode ? 'ว่าง' : 'คลิกเพื่อเพิ่ม'}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+
+            const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+            const remainingCells = totalCells - (firstDay + daysInMonth);
+            for (let i = 1; i <= remainingCells; i++) {
+                html += `<div class="calendar-day other-month"><div class="day-number">${i}</div></div>`;
+            }
+
+            html += '</div></div>';
+            document.getElementById('employeeCalendarDays').innerHTML = html;
+        }
+
+        function openEmployeeModal(date) {
+            // ถ้าเป็นโหมดดูอย่างเดียว ไม่เปิด modal
+            if (isViewOnlyMode) {
+                return;
+            }
+            
+            currentEmpModalDate = date;
+            
+            const dateObj = new Date(date);
+            const thaiDate = dateObj.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+            
+            const emp = employees.find(e => e.id === selectedEmployeeId);
+            document.getElementById('empModalDate').textContent = thaiDate;
+            document.getElementById('empModalEmployee').textContent = emp.name;
+            
+            const select = document.getElementById('empBranchSelect');
+            select.innerHTML = '<option value="">-- เลือกสาขา --</option>';
+            branches.forEach(branch => {
+                select.innerHTML += `<option value="${branch}">${branch}</option>`;
+            });
+            
+            const existingShift = schedules.find(s => 
+                s.date === date && s.employeeId === selectedEmployeeId
+            );
+            if (existingShift) {
+                select.value = existingShift.branch;
+            }
+            
+            document.getElementById('employeeModal').classList.add('show');
+        }
+
+        function closeEmployeeModal() {
+            document.getElementById('employeeModal').classList.remove('show');
+        }
+
+        function assignEmployeeBranch() {
+            const branch = document.getElementById('empBranchSelect').value;
+            if (!branch) {
+                alert('กรุณาเลือกสาขา');
+                return;
+            }
+
+            const emp = employees.find(e => e.id === selectedEmployeeId);
+            const existingIndex = schedules.findIndex(s => 
+                s.date === currentEmpModalDate && s.employeeId === selectedEmployeeId
+            );
+
+            if (existingIndex !== -1) {
+                const oldBranch = schedules[existingIndex].branch;
+                schedules[existingIndex].branch = branch;
+                
+                // บันทึก log
+                addActivityLog('update', 'schedule', `แก้ไขกะงาน: ${emp.name} จาก ${oldBranch} เป็น ${branch} วันที่ ${new Date(currentEmpModalDate).toLocaleDateString('th-TH')}`);
+            } else {
+                schedules.push({
+                    date: currentEmpModalDate,
+                    branch: branch,
+                    employeeId: selectedEmployeeId
+                });
+                
+                // บันทึก log
+                addActivityLog('create', 'schedule', `เพิ่มกะงาน: ${emp.name} ที่ ${branch} วันที่ ${new Date(currentEmpModalDate).toLocaleDateString('th-TH')}`);
+            }
+
+            saveData();
+            closeEmployeeModal();
+            renderEmployeeCalendar();
+            renderEmployeeStats();
+        }
+
+        function removeEmployeeShift() {
+            const emp = employees.find(e => e.id === selectedEmployeeId);
+            const existingIndex = schedules.findIndex(s => 
+                s.date === currentEmpModalDate && s.employeeId === selectedEmployeeId
+            );
+
+            if (existingIndex !== -1) {
+                if (confirm('ต้องการลบกะงานนี้หรือไม่?')) {
+                    const branch = schedules[existingIndex].branch;
+                    
+                    // บันทึก log
+                    addActivityLog('delete', 'schedule', `ลบกะงาน: ${emp.name} ที่ ${branch} วันที่ ${new Date(currentEmpModalDate).toLocaleDateString('th-TH')}`);
+                    
+                    schedules.splice(existingIndex, 1);
+                    saveData();
+                    closeEmployeeModal();
+                    renderEmployeeCalendar();
+                    renderEmployeeStats();
+                }
+            }
+        }
+
+        function changeBranchMonth(delta) {
+            branchMonth += delta;
+            if (branchMonth > 11) {
+                branchMonth = 0;
+                branchYear++;
+            } else if (branchMonth < 0) {
+                branchMonth = 11;
+                branchYear--;
+            }
+            renderBranchCalendar();
+        }
+
+        function changeEmployeeMonth(delta) {
+            employeeMonth += delta;
+            if (employeeMonth > 11) {
+                employeeMonth = 0;
+                employeeYear++;
+            } else if (employeeMonth < 0) {
+                employeeMonth = 11;
+                employeeYear--;
+            }
+            renderEmployeeCalendar();
+            renderEmployeeStats();
+        }
+
+        function addEmployee() {
+            const name = document.getElementById('newEmployeeName').value.trim();
+            if (!name) {
+                alert('กรุณากรอกชื่อพนักงาน');
+                return;
+            }
+
+            const newId = employees.length > 0 ? Math.max(...employees.map(e => e.id)) + 1 : 1;
+            employees.push({id: newId, name: name});
+            
+            // บันทึก log
+            addActivityLog('create', 'employee', `เพิ่มพนักงาน: ${name}`);
+            
+            saveData();
+            document.getElementById('newEmployeeName').value = '';
+            renderManagement();
+            renderBranchStats();
+            renderShareLinks();
+            renderEmployeeSelect();
+            alert('เพิ่มพนักงานสำเร็จ!');
+        }
+
+        function deleteEmployee(id) {
+            const emp = employees.find(e => e.id === id);
+            if (confirm('ต้องการลบพนักงานนี้หรือไม่? กะงานทั้งหมดของพนักงานจะถูกลบด้วย')) {
+                // บันทึก log
+                addActivityLog('delete', 'employee', `ลบพนักงาน: ${emp.name}`);
+                
+                employees = employees.filter(e => e.id !== id);
+                schedules = schedules.filter(s => s.employeeId !== id);
+                saveData();
+                renderManagement();
+                renderBranchStats();
+                renderBranchCalendar();
+                renderShareLinks();
+                renderEmployeeSelect();
+            }
+        }
+
+        function addBranch() {
+            const name = document.getElementById('newBranchName').value.trim();
+            if (!name) {
+                alert('กรุณากรอกชื่อสาขา');
+                return;
+            }
+
+            if (branches.includes(name)) {
+                alert('สาขานี้มีอยู่แล้ว');
+                return;
+            }
+
+            branches.push(name);
+            
+            // บันทึก log
+            addActivityLog('create', 'branch', `เพิ่มสาขา: ${name}`);
+            
+            saveData();
+            document.getElementById('newBranchName').value = '';
+            renderManagement();
+            renderBranchStats();
+            
+            const container = document.querySelector('.branch-filter');
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn';
+            btn.textContent = name;
+            btn.onclick = () => filterBranch(name);
+            container.appendChild(btn);
+            
+            alert('เพิ่มสาขาสำเร็จ!');
+        }
+
+        function deleteBranch(name) {
+            if (confirm(`ต้องการลบสาขา "${name}" หรือไม่? กะงานทั้งหมดของสาขานี้จะถูกลบด้วย`)) {
+                // บันทึก log
+                addActivityLog('delete', 'branch', `ลบสาขา: ${name}`);
+                
+                branches = branches.filter(b => b !== name);
+                schedules = schedules.filter(s => s.branch !== name);
+                saveData();
+                renderManagement();
+                renderBranchStats();
+                renderBranchCalendar();
+                
+                const container = document.querySelector('.branch-filter');
+                container.querySelectorAll('.filter-btn').forEach(btn => {
+                    if (btn.textContent === name) {
+                        btn.remove();
+                    }
+                });
+                
+                if (selectedBranch === name) {
+                    filterBranch('ทั้งหมด');
+                }
+            }
+        }
+
+        function renderManagement() {
+            const empList = document.getElementById('employeeList');
+            empList.innerHTML = employees.map(emp => `
+                <div class="employee-item" style="margin-bottom: 8px;">
+                    <span class="employee-name">${emp.name}</span>
+                    <button class="btn btn-danger btn-small" onclick="deleteEmployee(${emp.id})">ลบ</button>
+                </div>
+            `).join('');
+
+            const branchList = document.getElementById('branchList');
+            branchList.innerHTML = branches.map(branch => `
+                <div class="employee-item" style="margin-bottom: 8px;">
+                    <span class="employee-name">${branch}</span>
+                    <button class="btn btn-danger btn-small" onclick="deleteBranch('${branch}')">ลบ</button>
+                </div>
+            `).join('');
+        }
+
+        function renderShareLinks() {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const list = document.getElementById('shareLinksList');
+            list.innerHTML = employees.map(emp => {
+                const link = `${baseUrl}?emp=${emp.id}`;
+                return `
+                    <div class="link-item">
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; margin-bottom: 4px;">${emp.name}</div>
+                            <input type="text" class="link-input" value="${link}" readonly id="link-${emp.id}">
+                        </div>
+                        <button class="copy-btn" onclick="copyLink(${emp.id})">📋 คัดลอก</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copyLink(empId) {
+            const input = document.getElementById(`link-${empId}`);
+            input.select();
+            document.execCommand('copy');
+            alert('คัดลอกลิงค์สำเร็จ!');
+        }
+
+        // ฟังก์ชันจัดการวันหยุด
+        const leaveTypeNames = {
+            'weekly': 'วันหยุดประจำสัปดาห์',
+            'vacation': 'วันหยุดพักร้อน',
+            'holiday13': 'วันหยุด 13 วัน',
+            'sick': 'ลาป่วย',
+            'personal': 'ลากิจ'
+        };
+
+        const leaveTypeColors = {
+            'weekly': '#667eea',
+            'vacation': '#10b981',
+            'holiday13': '#f59e0b',
+            'sick': '#ef4444',
+            'personal': '#3b82f6'
+        };
+
+        function getLeaveIcon(leaveType) {
+            const icons = {
+                'weekly': '📅',
+                'vacation': '🏖️',
+                'holiday13': '🎉',
+                'sick': '🤒',
+                'personal': '📋'
+            };
+            return icons[leaveType] || '🏖️';
+        }
+
+        function renderLeaveEmployeeSelect() {
+            const select = document.getElementById('leaveEmployeeSelect');
+            select.innerHTML = '<option value="">-- เลือกพนักงาน --</option>';
+            employees.forEach(emp => {
+                select.innerHTML += `<option value="${emp.id}">${emp.name}</option>`;
+            });
+        }
+
+        function addLeaveRequest() {
+            const employeeId = parseInt(document.getElementById('leaveEmployeeSelect').value);
+            const leaveType = document.getElementById('leaveTypeSelect').value;
+            const startDate = document.getElementById('leaveStartDate').value;
+            const endDate = document.getElementById('leaveEndDate').value;
+            const note = document.getElementById('leaveNote').value.trim();
+
+            if (!employeeId) {
+                alert('กรุณาเลือกพนักงาน');
+                return;
+            }
+
+            if (!leaveType) {
+                alert('กรุณาเลือกประเภทวันหยุด');
+                return;
+            }
+
+            if (!startDate || !endDate) {
+                alert('กรุณาเลือกวันที่เริ่มต้นและสิ้นสุด');
+                return;
+            }
+
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด');
+                return;
+            }
+
+            const emp = employees.find(e => e.id === employeeId);
+            const leaveRequest = {
+                employeeId: employeeId,
+                employeeName: emp.name,
+                leaveType: leaveType,
+                startDate: startDate,
+                endDate: endDate,
+                note: note,
+                createdAt: Date.now()
+            };
+
+            // บันทึกลง Firebase
+            database.ref('leaveRequests').push(leaveRequest);
+
+            // บันทึก log
+            const days = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)) + 1;
+            addActivityLog('create', 'leave', `เพิ่มวันหยุด: ${emp.name} - ${leaveTypeNames[leaveType]} (${days} วัน) ${new Date(startDate).toLocaleDateString('th-TH')} - ${new Date(endDate).toLocaleDateString('th-TH')}`);
+
+            // ล้างฟอร์ม
+            document.getElementById('leaveEmployeeSelect').value = '';
+            document.getElementById('leaveTypeSelect').value = '';
+            document.getElementById('leaveStartDate').value = '';
+            document.getElementById('leaveEndDate').value = '';
+            document.getElementById('leaveNote').value = '';
+
+            alert('บันทึกวันหยุดสำเร็จ!');
+        }
+
+        let currentLeaveFilter = 'all';
+
+        function renderLeaveRequests() {
+            const list = document.getElementById('leaveRequestsList');
+
+            if (!leaveRequests || leaveRequests.length === 0) {
+                list.innerHTML = '<div style="text-align: center; padding: 40px; color: #9ca3af;">ยังไม่มีข้อมูลวันหยุด</div>';
+                return;
+            }
+
+            // กรองตาม filter
+            let filteredLeaves = leaveRequests;
+            if (currentLeaveFilter !== 'all') {
+                filteredLeaves = leaveRequests.filter(leave => leave.leaveType === currentLeaveFilter);
+            }
+
+            if (filteredLeaves.length === 0) {
+                list.innerHTML = '<div style="text-align: center; padding: 40px; color: #9ca3af;">ไม่มีข้อมูลในหมวดนี้</div>';
+                return;
+            }
+
+            list.innerHTML = filteredLeaves.map(leave => {
+                const color = leaveTypeColors[leave.leaveType];
+                const days = Math.ceil((new Date(leave.endDate) - new Date(leave.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+                
+                return `
+                    <div style="background: white; border-left: 4px solid ${color}; padding: 16px; margin-bottom: 12px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600; color: #1f2937; margin-bottom: 4px;">
+                                    ${leave.employeeName}
+                                </div>
+                                <div style="color: ${color}; font-size: 14px; font-weight: 600; margin-bottom: 4px;">
+                                    ${leaveTypeNames[leave.leaveType]} (${days} วัน)
+                                </div>
+                                <div style="color: #6b7280; font-size: 13px; margin-bottom: 4px;">
+                                    📅 ${new Date(leave.startDate).toLocaleDateString('th-TH')} - ${new Date(leave.endDate).toLocaleDateString('th-TH')}
+                                </div>
+                                ${leave.note ? `<div style="color: #9ca3af; font-size: 12px; margin-top: 4px;">💬 ${leave.note}</div>` : ''}
+                            </div>
+                            <button class="btn btn-danger btn-small" onclick="deleteLeaveRequest('${leave.id}', '${leave.employeeName}', '${leave.leaveType}')">
+                                ลบ
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterLeaves(type) {
+            currentLeaveFilter = type;
+            renderLeaveRequests();
+            
+            // อัปเดตปุ่ม active
+            document.querySelectorAll('#tabLeaveManagement .btn-secondary').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function deleteLeaveRequest(leaveId, employeeName, leaveType) {
+            if (confirm(`ต้องการลบวันหยุดของ ${employeeName} หรือไม่?`)) {
+                database.ref('leaveRequests/' + leaveId).remove();
+                
+                // บันทึก log
+                addActivityLog('delete', 'leave', `ลบวันหยุด: ${employeeName} - ${leaveTypeNames[leaveType]}`);
+                
+                alert('ลบวันหยุดสำเร็จ!');
+            }
+        }
+
+        // ฟังก์ชันแสดง Activity Logs
+        let currentLogFilter = 'all';
+        
+        function renderActivityLogs() {
+            const list = document.getElementById('activityLogList');
+            
+            if (!activityLogs || activityLogs.length === 0) {
+                list.innerHTML = '<div style="text-align: center; padding: 40px; color: #9ca3af;">ยังไม่มีประวัติการแก้ไข</div>';
+                return;
+            }
+            
+            // กรองตาม filter
+            let filteredLogs = activityLogs;
+            if (currentLogFilter !== 'all') {
+                filteredLogs = activityLogs.filter(log => log.type === currentLogFilter);
+            }
+            
+            if (filteredLogs.length === 0) {
+                list.innerHTML = '<div style="text-align: center; padding: 40px; color: #9ca3af;">ไม่มีประวัติในหมวดนี้</div>';
+                return;
+            }
+            
+            list.innerHTML = filteredLogs.map(log => {
+                let icon = '📝';
+                let color = '#3b82f6';
+                let actionText = '';
+                
+                if (log.action === 'create') {
+                    icon = '➕';
+                    color = '#10b981';
+                    actionText = 'เพิ่ม';
+                } else if (log.action === 'delete') {
+                    icon = '🗑️';
+                    color = '#ef4444';
+                    actionText = 'ลบ';
+                } else if (log.action === 'update') {
+                    icon = '✏️';
+                    color = '#f59e0b';
+                    actionText = 'แก้ไข';
+                }
+                
+                let typeText = '';
+                if (log.type === 'employee') typeText = 'พนักงาน';
+                else if (log.type === 'branch') typeText = 'สาขา';
+                else if (log.type === 'schedule') typeText = 'กะงาน';
+                
+                return `
+                    <div style="background: white; border-left: 4px solid ${color}; padding: 16px; margin-bottom: 12px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                            <span style="font-size: 24px;">${icon}</span>
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600; color: #1f2937; margin-bottom: 4px;">
+                                    ${actionText}${typeText}
+                                </div>
+                                <div style="color: #6b7280; font-size: 14px;">
+                                    ${log.details}
+                                </div>
+                            </div>
+                            <div style="text-align: right; color: #9ca3af; font-size: 12px;">
+                                ${log.date}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function filterLogs(type) {
+            currentLogFilter = type;
+            renderActivityLogs();
+            
+            // อัปเดตปุ่ม active
+            document.querySelectorAll('#tabActivityLog .btn-secondary').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        function clearAllLogs() {
+            if (confirm('ต้องการล้างประวัติการแก้ไขทั้งหมดหรือไม่?')) {
+                database.ref('activityLogs').remove();
+                activityLogs = [];
+                renderActivityLogs();
+                alert('ล้างประวัติสำเร็จ!');
+            }
+        }
+
+        document.getElementById('username').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') login();
+        });
+
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') login();
+        });
+
+        // ตรวจสอบ URL parameter เมื่อโหลดหน้า
+        window.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const empId = urlParams.get('emp');
+            
+            if (empId) {
+                // โหลดข้อมูลจาก Firebase ก่อน
+                await loadDataFromFirebase();
+                
+                // ถ้ามี empId ใน URL ให้ข้ามหน้า login
+                const employee = employees.find(e => e.id === parseInt(empId));
+                if (employee) {
+                    isViewOnlyMode = true; // เปิดโหมดดูอย่างเดียว
+                    
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('mainApp').style.display = 'block';
+                    
+                    // ซ่อนปุ่มและแท็บที่พนักงานไม่ควรเห็น
+                    document.querySelector('.header h1').textContent = `📅 ปฏิทินของ ${employee.name}`;
+                    document.querySelectorAll('.tab-btn').forEach(btn => btn.style.display = 'none');
+                    
+                    // แสดงเฉพาะปฏิทินพนักงาน
+                    document.getElementById('tabBranchCalendar').style.display = 'none';
+                    document.getElementById('tabLeaveManagement').style.display = 'none'; // ซ่อนแท็บวันหยุด
+                    document.getElementById('tabManagement').style.display = 'none';
+                    document.getElementById('tabActivityLog').style.display = 'none'; // ซ่อนแท็บประวัติ
+                    document.getElementById('tabShareLinks').style.display = 'none';
+                    document.getElementById('tabEmployeeCalendar').classList.add('active');
+                    
+                    // ซ่อนปุ่มออกจากระบบ
+                    document.querySelector('.header .btn-danger').style.display = 'none';
+                    
+                    // เลือกพนักงานอัตโนมัติ
+                    selectedEmployeeId = parseInt(empId);
+                    document.getElementById('employeeSelect').value = empId;
+                    document.getElementById('employeeSelect').disabled = true;
+                    document.getElementById('employeeCalendarContent').style.display = 'block';
+                    
+                    renderEmployeeCalendar();
+                    renderEmployeeStats();
+                }
+            } else {
+                // ตรวจสอบว่า login อยู่หรือไม่
+                const isLoggedIn = localStorage.getItem('isLoggedIn');
+                
+                if (isLoggedIn === 'true') {
+                    // ถ้า login อยู่แล้ว ให้เข้าสู่หน้าหลักเลย
+                    await loadDataFromFirebase();
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('mainApp').style.display = 'block';
+                    initApp();
+                } else {
+                    // สำหรับ admin ที่ยังไม่ได้ login ให้โหลดข้อมูลเบื้องหลัง
+                    loadDataFromFirebase();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
